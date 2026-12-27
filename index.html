@@ -2,7 +2,6 @@
 <html lang="bn"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>কণ্ঠছবি</title>
-<meta name="claude:search" content="কণ্ঠ রেকর্ড বা অডিও ফাইল, ছবি ও হালকা সুর মিলিয়ে লম্বালম্বি ভিডিও বানানোর বাংলা অ্যাপ। Voice and photo reel maker.">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef1f8;--card:#fff;--ink:#1c2250;--mut:#555d80;--acc:#f2a516;--line:#c9cfe4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -18,6 +17,9 @@ h2{font-size:1.15rem;margin:0 0 8px}
 button,.pick{display:block;width:100%;margin:8px 0;padding:12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:700 1rem 'Hind Siliguri',sans-serif;text-align:center;cursor:pointer}
 #make{background:var(--acc);border-color:var(--acc);color:#1c2250;font-size:1.2rem}
 button:disabled{opacity:.5}
+.hint{font-size:.88rem;line-height:1.45;background:rgba(120,130,170,.10);padding:9px;border-radius:9px}
+#amsg{font-weight:700;color:var(--ink)}
+#vinfo{overflow-wrap:anywhere}
 .pick input{position:absolute;opacity:0;width:1px}
 .pick:focus-within{outline:3px solid var(--acc)}
 input[type=text],select{width:100%;padding:10px;font:inherit;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px}
@@ -30,6 +32,7 @@ section{border:0;background:var(--card);border-radius:18px;padding:16px;margin:1
 button,.pick{border-width:1px;border-color:var(--line);border-radius:14px}
 #make,#go{background:var(--acc);border-color:var(--acc);color:#1c2250}
 textarea{width:100%;padding:10px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+body{min-height:100vh;background:radial-gradient(circle at 10% 0%,rgba(242,165,22,.38),transparent 45%),radial-gradient(circle at 100% 35%,rgba(150,60,130,.36),transparent 50%),radial-gradient(circle at 15% 100%,rgba(40,130,200,.34),transparent 50%),var(--bg);background-attachment:fixed}
 #prompter{position:fixed;inset:0;z-index:9;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
 #prompter[hidden]{display:none}
 #bar{display:flex;gap:8px}
@@ -45,13 +48,15 @@ textarea{width:100%;padding:10px;font:inherit;background:var(--bg);color:var(--i
 <label>ওঠার গতি<input id="speed" type="range" min="3" max="40" value="10"></label>
 <label>অক্ষরের মাপ<input id="size" type="range" min="20" max="48" value="30"></label>
 <button id="go">পড়ার পর্দা খুলুন</button>
-<label><input id="caps" type="checkbox"> লেখাটি ভিডিওতেও দেখাও</label></section>
+<label><input id="caps" type="checkbox" checked> কথার সাথে লেখা ভিডিওতে দেখাও</label>
+<button id="sync">লাইন ধরে কণ্ঠের সাথে মিলিয়ে নিন</button><p id="smsg" role="status">না মিলালে অ্যাপ নিজে আন্দাজ করে মেলাবে।</p></section>
 <div id="prompter" hidden><div id="bar"><button id="close">⬅ ফিরে যান</button><button id="toggle">থামান</button><button id="prec">🎙️ রেকর্ড</button></div><p id="pmsg" role="status"></p><div id="scroll"></div></div>
 
 <section><h2>১. কণ্ঠ দিন</h2>
+<button id="auto">🗣️ কথা বলুন: কণ্ঠ রেকর্ড + বাংলা লেখা</button><p id="amsg" role="status">Chrome-এ মাইক অনুমতি দিন। কথা বলার সঙ্গে সঙ্গে বাংলা লেখা তৈরি হবে।</p><p id="transcriptHint" class="hint">এই সুবিধা ব্রাউজার ও ইন্টারনেটের ওপর নির্ভরশীল। ভয়েস অনলাইনে প্রসেস হতে পারে; সংবেদনশীল কথা রেকর্ড করবেন না। লেখা ভুল হলে ভিডিওর আগে ঠিক করে নিন।</p>
 <label class="pick">🎙️ এখনই বলে রেকর্ড করুন<input id="live" type="file" accept="audio/*" capture></label>
 <button id="rec">অ্যাপের ভেতরেই রেকর্ড (ব্রাউজারে)</button>
-<label class="pick">রেকর্ড করা অডিও ফাইল বাছুন<input id="voice" type="file" accept="audio/*"></label>
+<label class="pick">আগে রেকর্ড করা অডিও ফাইল বাছুন<input id="voice" type="file" accept="audio/*"></label><p class="hint">আগে থেকে থাকা অডিও ফাইল থেকে স্বয়ংক্রিয় লেখা তৈরি করতে আলাদা speech-to-text ইঞ্জিন/API লাগে। এই বিনামূল্যের সংস্করণে সরাসরি কথা বলার সময় লেখা তৈরি হবে।</p>
 <p id="vinfo">এখনো কোনো কণ্ঠ দেওয়া হয়নি।</p><audio id="play" controls hidden></audio></section>
 
 <section><h2>২. ছবি দিন</h2>
@@ -60,8 +65,10 @@ textarea{width:100%;padding:10px;font:inherit;background:var(--bg);color:var(--i
 <input id="title" type="text" placeholder="ভিডিওর শিরোনাম (ইচ্ছা হলে)" aria-label="শিরোনাম"></section>
 
 <section><h2>৩. সাজান</h2>
-<label>কণ্ঠের ধরন<select id="fx"><option value="clean">পরিষ্কার</option><option value="warm">নরম ও ভরাট</option><option value="echo">হালকা প্রতিধ্বনি</option><option value="none">যেমন আছে</option></select></label>
-<label>পেছনের সুর<select id="bg"><option value="pad">অ্যাপের নরম সুর</option><option value="file">আমার সুর ফাইল</option><option value="off">সুর ছাড়া</option></select></label>
+<label>ছবি বদলের ধরন<select id="trans"><option value="mix">সব মিলিয়ে</option><option value="fade">ধীরে মিলিয়ে যাওয়া</option><option value="slide">পাশ থেকে আসা</option><option value="circle">গোল হয়ে খোলা</option><option value="blinds">পর্দার মতো</option><option value="spin">ঘুরে আসা</option><option value="flash">আলোর ঝলক</option></select></label>
+<button id="try">ছবির দৃশ্য আগে দেখুন</button>
+<label>কণ্ঠের ধরন<select id="fx"><option value="romantic">রোমান্টিক</option><option value="clean">পরিষ্কার</option><option value="warm">নরম ও ভরাট</option><option value="echo">হালকা প্রতিধ্বনি</option><option value="none">যেমন আছে</option></select></label>
+<label>পেছনের সুর<select id="bg"><option value="rom">রোমান্টিক সুর</option><option value="pad">অ্যাপের নরম সুর</option><option value="file">আমার সুর ফাইল</option><option value="off">সুর ছাড়া</option></select></label>
 <label class="pick">সুর ফাইল বাছুন<input id="music" type="file" accept="audio/*"></label>
 <p id="minfo"></p>
 <label>সুরের আওয়াজ<input id="vol" type="range" min="0" max="0.5" step="0.01" value="0.12"></label></section>
@@ -77,7 +84,7 @@ textarea{width:100%;padding:10px;font:inherit;background:var(--bg);color:var(--i
 const $=id=>document.getElementById(id);
 let voiceBlob,images=[],recorder,video,ext,busy=false;
 const say=t=>$('status').textContent=t;
-function setVoice(b,name){voiceBlob=b;$('play').src=URL.createObjectURL(b);$('play').hidden=false;$('vinfo').textContent=name}
+function setVoice(b,name){env=null;marks=[];marking=false;voiceBlob=b;$('play').src=URL.createObjectURL(b);$('play').hidden=false;$('vinfo').textContent=name}
 $('voice').onchange=e=>{const f=e.target.files[0];if(f)setVoice(f,'বাছাই করা ফাইল: '+f.name)};
 $('live').onchange=e=>{const f=e.target.files[0];if(f)setVoice(f,'আপনার রেকর্ড প্রস্তুত।')};
 try{$('script').value=localStorage.getItem('script')||''}catch(e){}
@@ -92,6 +99,7 @@ $('prec').onclick=async()=>{
  setTimeout(()=>{const on=recorder&&recorder.state==='recording';$('prec').textContent=on?'⏹ রেকর্ড থামান':'🎙️ রেকর্ড';$('pmsg').textContent=on?'রেকর্ড চলছে।':recorder?'রেকর্ড অ্যাপে যোগ হয়েছে। ফিরে গিয়ে শুনুন।':'এখানে মাইক চালু হলো না। ফোনের রেকর্ডার ব্যবহার করুন।'},100);
 };
 $('close').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();$('prec').textContent='🎙️ রেকর্ড'}stopRoll();$('pmsg').textContent='';$('prompter').hidden=true};
+$('fx').onchange=()=>{if($('fx').value==='romantic'&&$('bg').value==='pad')$('bg').value='rom'};
 $('music').onchange=e=>{const f=e.target.files[0];if(f){$('minfo').textContent='সুর: '+f.name;$('bg').value='file'}};
 $('pics').onchange=async e=>{
  images=[];let bad=0;
@@ -131,25 +139,71 @@ function denoise(ac,buf){
  if(p>0)for(let i=0;i<y.length;i++)y[i]*=.9/p;
  const out=ac.createBuffer(1,y.length,buf.sampleRate);out.copyToChannel(y,0);return out;
 }
+const small=document.createElement('canvas');small.width=36;small.height=64;
+function photo(c,i,t,k){
+ const s=small.getContext('2d'),sc=Math.max(36/i.width,64/i.height);
+ s.drawImage(i,18-i.width*sc/2,32-i.height*sc/2,i.width*sc,i.height*sc);
+ c.drawImage(small,0,0,720,1280);
+ c.fillStyle='rgba(10,10,35,.45)';c.fillRect(0,0,720,1280);
+ const wave=.5-.5*Math.cos(Math.PI*t/4+(k%2)*Math.PI),f=Math.min(720/i.width,1280/i.height)*(.9+.14*wave);
+ c.drawImage(i,360-i.width*f/2,640-i.height*f/2,i.width*f,i.height*f);
+}
+function slideshow(c,t,dur){
+ const each=dur/images.length,n=Math.min(images.length-1,Math.floor(t/each)),local=t-n*each,td=Math.min(1.2,each*.4);
+ if(!n||local>=td){photo(c,images[n],local,n);return}
+ photo(c,images[n-1],local+each,n-1);
+ const p=.5-.5*Math.cos(Math.PI*local/td),all=['fade','slide','circle','blinds','spin','flash'];
+ const kind=$('trans').value==='mix'?all[(n-1)%all.length]:$('trans').value;
+ c.save();
+ if(kind==='fade'||kind==='flash')c.globalAlpha=p;
+ if(kind==='slide')c.translate((1-p)*720,0);
+ if(kind==='circle'){c.beginPath();c.arc(360,640,p*750,0,7);c.clip()}
+ if(kind==='blinds'){c.beginPath();for(let y=0;y<1280;y+=160)c.rect(0,y,720,160*p);c.clip()}
+ if(kind==='spin'){c.globalAlpha=p;c.translate(360,640);c.rotate((1-p)*.8);c.scale(.3+.7*p,.3+.7*p);c.translate(-360,-640)}
+ photo(c,images[n],local,n);
+ c.restore();
+ if(kind==='flash'){c.fillStyle='rgba(255,245,220,'+.8*Math.sin(Math.PI*p)+')';c.fillRect(0,0,720,1280)}
+}
+let env=null,marks=[],marking=false;
+const getRows=()=>$('script').value.split('\n').map(x=>x.trim()).filter(Boolean);
+function listen(buf){
+ const x=buf.getChannelData(0),h=Math.round(buf.sampleRate*.02),r=[];
+ for(let i=0;i<x.length;i+=h){let e=0;for(let j=i;j<i+h&&j<x.length;j++)e+=x[j]*x[j];r.push(Math.sqrt(e/h))}
+ const th=Math.max(.01,[...r].sort((a,b)=>a-b)[r.length*.95|0]*.12),cum=[0];
+ for(const v of r)cum.push(cum[cum.length-1]+(v>th?1:0));
+ return cum;
+}
+function captions(c,t,dur){
+ const rows=getRows();if(!rows.length)return;
+ const at=s=>env?env[Math.max(0,Math.min(env.length-1,Math.round(s*50)))]:s;
+ const words=l=>l.split(/\s+/),len=l=>words(l).join('').length;
+ let k=0,f;
+ if(marks.length===rows.length){
+  if(t<marks[0])return;
+  while(k<rows.length-1&&t>=marks[k+1])k++;
+  const a=at(marks[k]),b=at(k<rows.length-1?marks[k+1]:dur);
+  f=(at(t)-a)/Math.max(.1,(b-a)*.92);
+ }else{
+  const total=rows.reduce((n,l)=>n+len(l),0),done=at(t)/Math.max(.1,at(dur))*total;
+  if(done<=0)return;
+  let before=0;while(k<rows.length-1&&done>=before+len(rows[k]))before+=len(rows[k++]);
+  f=(done-before)/len(rows[k]);
+ }
+ if(f<=0)return;
+ c.font="700 46px 'Hind Siliguri',sans-serif";c.textAlign='left';
+ const out=[[]];for(const w of words(rows[k])){const l=out[out.length-1];if(l.length&&c.measureText([...l,w].join(' ')).width>640)out.push([w]);else l.push(w)}
+ const top=1180-out.length*64,total=len(rows[k]);let used=0;
+ c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,top-20,720,out.length*64+40);
+ out.forEach((l,n)=>{let x=360-c.measureText(l.join(' ')).width/2;
+  for(const w of l){const p=Math.min(1,(f*total-used)/w.length);used+=w.length;
+   if(p>0){c.globalAlpha=Math.min(1,.2+p);c.fillStyle='#fff';c.fillText(w,x,top+44+n*64+10*(1-p));c.globalAlpha=1}
+   x+=c.measureText(w+' ').width}});
+}
 function draw(c,t,dur){
  const g=c.createLinearGradient(0,0,0,1280);g.addColorStop(0,'#1c2250');g.addColorStop(1,'#7a3b69');
  c.fillStyle=g;c.fillRect(0,0,720,1280);
- if(images.length){
-  const each=dur/images.length,n=Math.min(images.length-1,Math.floor(t/each)),i=images[n];
-  const z=1+0.06*((t-n*each)/each);
-  // blurred-free backdrop: cover, then whole picture on top
-  const cover=Math.max(720/i.width,1280/i.height),fit=Math.min(720/i.width,1280/i.height)*z;
-  c.globalAlpha=.3;c.drawImage(i,360-i.width*cover/2,640-i.height*cover/2,i.width*cover,i.height*cover);
-  c.globalAlpha=1;c.drawImage(i,360-i.width*fit/2,640-i.height*fit/2,i.width*fit,i.height*fit);
- }
- const rows=$('caps').checked?$('script').value.split('\n').map(s=>s.trim()).filter(Boolean):[];
- if(rows.length){
-  const line=rows[Math.min(rows.length-1,Math.floor(t/dur*rows.length))];
-  c.font="700 46px 'Hind Siliguri',sans-serif";c.textAlign='center';
-  const out=[''];for(const w of line.split(/\s+/)){const l=out[out.length-1],n=l?l+' '+w:w;if(c.measureText(n).width>640&&l)out.push(w);else out[out.length-1]=n}
-  const top=1180-out.length*64;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,top-20,720,out.length*64+40);
-  c.fillStyle='#fff';out.forEach((l,k)=>c.fillText(l,360,top+44+k*64,680));
- }
+ if(images.length)slideshow(c,t,dur);
+ if($('caps').checked)captions(c,t,dur);
  const title=$('title').value.trim();
  if(title){
   c.font="700 52px 'Hind Siliguri',sans-serif";c.textAlign='center';
@@ -158,6 +212,77 @@ function draw(c,t,dur){
   c.fillStyle='#fff';lines.forEach((l,k)=>c.fillText(l,360,160+k*70,680));
  }
 }
+const stopMark=m=>{marking=false;$('play').onended=null;$('sync').textContent='আবার মিলিয়ে নিন';$('smsg').textContent=m};
+$('sync').onclick=()=>{
+ const rows=getRows(),a=$('play');
+ if(!rows.length||!voiceBlob){$('smsg').textContent='আগে লেখা ও কণ্ঠ দুটোই দিন।';return}
+ if(!marking){marking=true;marks=[];a.currentTime=0;a.play();
+  a.onended=()=>{marks=[];stopMark('সব লাইন মিলানো হয়নি। আবার চেষ্টা করুন।')};
+  $('sync').textContent='এই লাইন বলা শুরু হলেই চাপুন';$('smsg').textContent=rows[0];return}
+ marks.push(a.currentTime);
+ if(marks.length<rows.length)$('smsg').textContent=rows[marks.length];
+ else stopMark('মিলানো হয়েছে।');
+};
+$('script').addEventListener('input',()=>{if(getRows().length!==marks.length)marks=[]});
+$('try').onclick=()=>{
+ if(busy)return;
+ if(!images.length){$('try').textContent='আগে ছবি দিন';return}
+ busy=true;$('make').disabled=$('try').disabled=true;
+ const cv=$('cv'),c=cv.getContext('2d'),dur=images.length*4;let t0;
+ cv.hidden=false;cv.scrollIntoView({block:'center'});
+ const step=now=>{t0=t0||now;const t=(now-t0)/1000;draw(c,Math.min(t,dur),dur);if(t<dur)requestAnimationFrame(step);else{busy=false;$('make').disabled=$('try').disabled=false;$('try').textContent='ছবির দৃশ্য আবার দেখুন'}};
+ requestAnimationFrame(step);
+};
+// Free browser speech recognition: transcribes Bengali while recording live.
+const SpeechAPI=window.SpeechRecognition||window.webkitSpeechRecognition;
+let liveSession=null;
+function speechStatus(t){$('amsg').textContent=t}
+function stopLiveSession(){
+ const j=liveSession;if(!j||j.stopping)return;j.stopping=true;
+ try{if(j.speech)j.speech.stop()}catch(e){}
+ const finish=()=>{if(j.rec&&j.rec.state!=='inactive')j.rec.stop()};
+ j.stopFallback=setTimeout(finish,1500);
+ if(!j.speech)finish();
+}
+$('auto').onclick=async()=>{
+ if(liveSession){stopLiveSession();return}
+ if(!SpeechAPI){speechStatus('এই ব্রাউজারে বাংলা Speech Recognition নেই। Android Chrome-এ খুলে চেষ্টা করুন; না হলে সাধারণ রেকর্ড করে অডিও ফাইল দিন।');return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){speechStatus('এই ব্রাউজারে মাইক্রোফোন রেকর্ডিং সমর্থিত নয়।');return}
+ const j={lines:[],times:[],parts:[],started:0,stream:null,rec:null,speech:null,stopping:false,interim:''};liveSession=j;
+ $('auto').textContent='⏹ রেকর্ড ও লেখা বন্ধ করুন';$('auto').disabled=true;
+ try{
+  j.stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true,autoGainControl:true}});
+  const mime=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  j.rec=mime?new MediaRecorder(j.stream,{mimeType:mime}):new MediaRecorder(j.stream);
+  j.rec.ondataavailable=e=>{if(e.data&&e.data.size)j.parts.push(e.data)};
+  j.rec.onstop=()=>{
+   j.stream?.getTracks().forEach(t=>t.stop());
+   const blob=new Blob(j.parts,{type:j.rec.mimeType||'audio/webm'});
+   if(blob.size)setVoice(blob,'কণ্ঠ রেকর্ড সম্পন্ন।');
+   if(j.lines.length){$('script').value=j.lines.join('\n');$('script').dispatchEvent(new Event('input'));$('caps').checked=true;marks=j.times.map(x=>Math.max(0,x-j.started));speechStatus('বাংলা লেখা তৈরি হয়েছে। বানান ও লাইন ঠিক করে নিন, তারপর ভিডিও বানান।')}
+   else speechStatus(blob.size?'কণ্ঠ রেকর্ড হয়েছে, কিন্তু কোনো লেখা শনাক্ত হয়নি। আবার চেষ্টা করুন বা লেখা নিজে লিখুন।':'কোনো রেকর্ড পাওয়া যায়নি।');
+   liveSession=null;$('auto').disabled=false;$('auto').textContent='🗣️ আবার কথা বলুন: কণ্ঠ + বাংলা লেখা';
+  };
+  j.rec.start(500);j.started=performance.now();
+  const sr=new SpeechAPI();j.speech=sr;sr.lang='bn-BD';sr.continuous=true;sr.interimResults=true;sr.maxAlternatives=1;
+  sr.onresult=e=>{
+   if(liveSession!==j)return;
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const r=e.results[i],txt=(r[0]?.transcript||'').trim();
+    if(!txt)continue;
+    if(r.isFinal){j.lines.push(txt);j.times.push(Math.max(0,(performance.now()-j.started)/1000));j.interim=''}
+    else j.interim=txt;
+   }
+   const preview=[...j.lines,j.interim].filter(Boolean).join(' ');
+   $('script').value=preview;$('script').dispatchEvent(new Event('input'));
+   speechStatus(j.interim?'শুনছি: '+j.interim:'কণ্ঠ রেকর্ড হচ্ছে… '+j.lines.length+'টি অংশ লেখা হয়েছে।');
+  };
+  sr.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){speechStatus('মাইক্রোফোন বা Speech Recognition অনুমতি বন্ধ। ব্রাউজারের Site settings থেকে Microphone অনুমতি দিন।')}else if(e.error==='network'){speechStatus('লেখা শনাক্ত করতে ইন্টারনেট সংযোগ দরকার হতে পারে। কণ্ঠ রেকর্ড চলতে থাকবে।')}else if(e.error!=='no-speech'&&e.error!=='aborted'){speechStatus('লেখা শনাক্তে সমস্যা: '+e.error+'। কণ্ঠ রেকর্ড চলতে পারে।')}};
+  sr.onend=()=>{if(j.stopping){clearTimeout(j.stopFallback);if(j.rec&&j.rec.state!=='inactive')j.rec.stop()}else if(liveSession===j){try{sr.start()}catch(e){}}};
+  sr.start();$('auto').disabled=false;speechStatus('বলুন… আপনার কণ্ঠ রেকর্ড হচ্ছে এবং বাংলা লেখা তৈরি হচ্ছে। শেষ হলে ওপরের বোতাম চাপুন।');
+ }catch(e){j.stream?.getTracks().forEach(t=>t.stop());liveSession=null;$('auto').disabled=false;$('auto').textContent='🗣️ কথা বলুন: কণ্ঠ রেকর্ড + বাংলা লেখা';speechStatus('রেকর্ড শুরু হয়নি: '+(e.name||'মাইক্রোফোন সমস্যা')+'. Chrome-এ মাইক্রোফোন অনুমতি দিন এবং HTTPS/localhost থেকে খুলুন।')}
+};
+// script text edits keep the line timings while the line count is unchanged
 $('make').onclick=async()=>{
  if(busy)return;
  if(!voiceBlob){say('আগে কণ্ঠ রেকর্ড করুন বা অডিও ফাইল দিন।');return}
@@ -173,6 +298,7 @@ $('make').onclick=async()=>{
   let buf=await load(voiceBlob);
   if($('fx').value!=='none'){say('কণ্ঠ পরিষ্কার করা হচ্ছে…');await new Promise(r=>setTimeout(r,60));buf=denoise(ac,buf)}
   const dur=buf.duration+1.5;
+  env=listen(buf);if(marking){marks=[];marking=false}$('play').pause();
   const dest=ac.createMediaStreamDestination();
   const node=(n,p={})=>{for(const k in p){if(n[k]instanceof AudioParam)n[k].value=p[k];else n[k]=p[k]}return n};
   const chain=(...a)=>a.reduce((x,y)=>(x.connect(y),y));
@@ -181,11 +307,16 @@ $('make').onclick=async()=>{
    const hp=node(ac.createBiquadFilter(),{type:'highpass',frequency:90});
    const eq=node(ac.createBiquadFilter(),{type:'peaking',frequency:fx==='warm'?220:3000,gain:4,Q:.8});
    const comp=node(ac.createDynamicsCompressor(),{threshold:-24,ratio:3,attack:.01,release:.25});
-   chain(src,hp,eq,comp,dest);
+   if(fx==='romantic'){
+    const low=node(ac.createBiquadFilter(),{type:'lowshelf',frequency:220,gain:3});chain(src,hp,low,eq,comp,dest);
+    const len=ac.sampleRate*1.6|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+    chain(comp,node(ac.createConvolver(),{buffer:ir}),node(ac.createGain(),{gain:.18}),dest);
+   }else chain(src,hp,eq,comp,dest);
    if(fx==='echo'){const d=node(ac.createDelay(),{delayTime:.18}),fb=node(ac.createGain(),{gain:.25}),wet=node(ac.createGain(),{gain:.3});chain(comp,d,wet,dest);chain(d,fb,d)}
   }
   const vol=+$('vol').value,mg=node(ac.createGain(),{gain:0});
-  mg.connect(dest);
+  const duck=ac.createGain();chain(mg,duck,dest);
   const sources=[src];
   if(mode==='file'){const m=node(ac.createBufferSource(),{buffer:await load(musicFile),loop:true});m.connect(mg);sources.push(m)}
   if(mode==='pad'){for(const f of[196,246.94,293.66]){const o=node(ac.createOscillator(),{frequency:f}),q=node(ac.createGain(),{gain:.25});chain(o,q,mg);sources.push(o)}}
@@ -193,12 +324,20 @@ $('make').onclick=async()=>{
   await document.fonts.load("700 52px 'Hind Siliguri'",'বাংলা').catch(()=>{});
   draw(c,0,dur);
   const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
-  const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  if(!type)throw new Error('এই ব্রাউজারে সমর্থিত ভিডিও ফরম্যাট নেই');
   const mr=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6}),parts=[];
   mr.ondataavailable=e=>parts.push(e.data);
   const done=new Promise((ok,no)=>{mr.onstop=ok;mr.onerror=no});
   const t0=ac.currentTime+.1;
   mg.gain.setValueAtTime(0,t0);mg.gain.linearRampToValueAtTime(vol,t0+1);mg.gain.setValueAtTime(vol,t0+dur-1);mg.gain.linearRampToValueAtTime(0,t0+dur);
+  if(mode==='rom'){
+   const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+   for(let n=0;n*.5<dur;n++){const ch=chords[(n/8|0)%4],s=t0+n*.5,o=node(ac.createOscillator(),{type:'triangle',frequency:ch[[0,1,2,1][n%4]]}),q=node(ac.createGain(),{gain:0});
+    chain(o,q,mg);q.gain.setValueAtTime(0,s);q.gain.linearRampToValueAtTime(.7,s+.05);q.gain.exponentialRampToValueAtTime(.001,s+1.4);o.start(s);o.stop(s+1.5)}
+  }
+  for(let i=0;i<env.length-10;i+=10)duck.gain.setTargetAtTime(env[i+10]-env[i]>2?.45:1,t0+i/50,.15);
+  duck.gain.setTargetAtTime(1,t0+buf.duration,.3);
   mr.start(1000);sources.forEach(s=>s.start(t0));
   timer=setInterval(()=>{const t=Math.max(0,ac.currentTime-t0);draw(c,t,dur);say('ভিডিও তৈরি হচ্ছে: '+Math.min(100,Math.round(t/dur*100))+'%');if(t>=dur&&mr.state==='recording')mr.stop()},33);
   await done;
@@ -209,12 +348,13 @@ $('make').onclick=async()=>{
  clearInterval(timer);if(ac)ac.close();if(lock)lock.release();
  busy=false;$('make').disabled=false;
 };
-$('save').onclick=async()=>{
+window.addEventListener('pagehide',()=>{if(liveSession)stopLiveSession();if(recorder&&recorder.state==='recording')recorder.stop()});
+$('save').onclick=()=>{
+ if(!video||!video.size){say('আগে ভিডিও তৈরি করুন।');return}
  try{
-  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download='konthochobi.'+ext;document.body.appendChild(a);a.click();a.remove();say('ডাউনলোড শুরু হয়েছে। Downloads ফোল্ডারে দেখুন।');return}
-  const d=await window.claude.use('downloads');
-  if(!d){say('এখান থেকে সেভ করা যাচ্ছে না। অ্যাপটি ব্রাউজারে খুলে চেষ্টা করুন।');return}
-  await d.save({filename:'konthochobi.'+ext,data:video});say('সেভের অনুরোধ পাঠানো হয়েছে।');
- }catch(e){say('সেভ হলো না। আবার চাপুন, বা আমাকে জানান।')}
+  const url=URL.createObjectURL(video),a=document.createElement('a');
+  a.href=url;a.download='konthochobi.'+(ext||'webm');document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);say('ভিডিও ডাউনলোড শুরু হয়েছে। Downloads ফোল্ডারে দেখুন।');
+ }catch(e){say('ডাউনলোড শুরু করা যায়নি। ভিডিওর ওপর চাপ দিয়ে Save/Download চেষ্টা করুন।')}
 };
 </script></body></html>
