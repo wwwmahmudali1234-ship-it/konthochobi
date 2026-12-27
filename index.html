@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>কণ্ঠছবি</title>
+<meta name="claude:search" content="কণ্ঠ রেকর্ড বা অডিও ফাইল, ছবি ও হালকা সুর মিলিয়ে লম্বালম্বি ভিডিও বানানোর বাংলা অ্যাপ। Voice and photo reel maker.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#1c2250;--mut:#555d80;--acc:#f2a516;--line:#c9cfe4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10142e;--card:#1b2045;--ink:#eef0ff;--mut:#aab0d6;--line:#353c70;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10142e;--card:#1b2045;--ink:#eef0ff;--mut:#aab0d6;--line:#353c70;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Hind Siliguri',sans-serif}
+main{max-width:460px;margin:auto;padding:20px 16px 40px}
+h1{margin:0;font-size:2rem}
+p{margin:4px 0;color:var(--mut)}
+section{border-top:2px solid var(--line);padding:14px 0}
+h2{font-size:1.15rem;margin:0 0 8px}
+button,.pick{display:block;width:100%;margin:8px 0;padding:12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:700 1rem 'Hind Siliguri',sans-serif;text-align:center;cursor:pointer}
+#make{background:var(--acc);border-color:var(--acc);color:#1c2250;font-size:1.2rem}
+button:disabled{opacity:.5}
+.pick input{position:absolute;opacity:0;width:1px}
+.pick:focus-within{outline:3px solid var(--acc)}
+input[type=text],select{width:100%;padding:10px;font:inherit;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px}
+input[type=range]{width:100%}
+audio,video,canvas{display:block;width:100%;margin-top:8px}
+canvas,video{max-width:270px;margin:12px auto;border-radius:12px;background:#000}
+#status{font-weight:700;color:var(--ink)}
+h1{background:linear-gradient(120deg,#1c2250,#7a3b69);color:#fff;padding:18px;border-radius:20px;margin-bottom:8px}
+section{border:0;background:var(--card);border-radius:18px;padding:16px;margin:14px 0}
+button,.pick{border-width:1px;border-color:var(--line);border-radius:14px}
+#make,#go{background:var(--acc);border-color:var(--acc);color:#1c2250}
+textarea{width:100%;padding:10px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+#prompter{position:fixed;inset:0;z-index:9;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+#prompter[hidden]{display:none}
+#bar{display:flex;gap:8px}
+#scroll{flex:1;min-height:0;overflow-y:auto;white-space:pre-wrap;text-align:center;line-height:1.8}
+#scroll::before,#scroll::after{content:'';display:block;height:40vh}
+#prompter button{background:#222;color:#fff}
+</style></head><body><main>
+<h1>কণ্ঠছবি</h1>
+<p>আপনার কণ্ঠ আর ছবি দিয়ে ভিডিও বানান।</p>
+
+<section><h2>আপনার লেখা</h2>
+<textarea id="script" rows="5" placeholder="ছড়া বা আবৃত্তি এখানে লিখুন বা পেস্ট করুন" aria-label="আপনার লেখা"></textarea>
+<label>ওঠার গতি<input id="speed" type="range" min="3" max="40" value="10"></label>
+<label>অক্ষরের মাপ<input id="size" type="range" min="20" max="48" value="30"></label>
+<button id="go">পড়ার পর্দা খুলুন</button>
+<label><input id="caps" type="checkbox"> লেখাটি ভিডিওতেও দেখাও</label></section>
+<div id="prompter" hidden><div id="bar"><button id="close">⬅ ফিরে যান</button><button id="toggle">থামান</button><button id="prec">🎙️ রেকর্ড</button></div><p id="pmsg" role="status"></p><div id="scroll"></div></div>
+
+<section><h2>১. কণ্ঠ দিন</h2>
+<label class="pick">🎙️ এখনই বলে রেকর্ড করুন<input id="live" type="file" accept="audio/*" capture></label>
+<button id="rec">অ্যাপের ভেতরেই রেকর্ড (ব্রাউজারে)</button>
+<label class="pick">রেকর্ড করা অডিও ফাইল বাছুন<input id="voice" type="file" accept="audio/*"></label>
+<p id="vinfo">এখনো কোনো কণ্ঠ দেওয়া হয়নি।</p><audio id="play" controls hidden></audio></section>
+
+<section><h2>২. ছবি দিন</h2>
+<label class="pick">এক বা একাধিক ছবি বাছুন<input id="pics" type="file" accept="image/*" multiple></label>
+<p id="pinfo">ছবি না দিলে রঙিন পটভূমি থাকবে।</p>
+<input id="title" type="text" placeholder="ভিডিওর শিরোনাম (ইচ্ছা হলে)" aria-label="শিরোনাম"></section>
+
+<section><h2>৩. সাজান</h2>
+<label>কণ্ঠের ধরন<select id="fx"><option value="clean">পরিষ্কার</option><option value="warm">নরম ও ভরাট</option><option value="echo">হালকা প্রতিধ্বনি</option><option value="none">যেমন আছে</option></select></label>
+<label>পেছনের সুর<select id="bg"><option value="pad">অ্যাপের নরম সুর</option><option value="file">আমার সুর ফাইল</option><option value="off">সুর ছাড়া</option></select></label>
+<label class="pick">সুর ফাইল বাছুন<input id="music" type="file" accept="audio/*"></label>
+<p id="minfo"></p>
+<label>সুরের আওয়াজ<input id="vol" type="range" min="0" max="0.5" step="0.01" value="0.12"></label></section>
+
+<button id="make">ভিডিও বানান</button>
+<p id="status" role="status"></p>
+<canvas id="cv" width="720" height="1280" hidden></canvas>
+<video id="out" controls playsinline hidden></video>
+<button id="save" hidden>ভিডিও সেভ করুন</button>
+<p>ভিডিও বানাতে কণ্ঠের সমান সময় লাগে। ততক্ষণ স্ক্রিন খোলা রাখুন, অন্য অ্যাপে যাবেন না।</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let voiceBlob,images=[],recorder,video,ext,busy=false;
+const say=t=>$('status').textContent=t;
+function setVoice(b,name){voiceBlob=b;$('play').src=URL.createObjectURL(b);$('play').hidden=false;$('vinfo').textContent=name}
+$('voice').onchange=e=>{const f=e.target.files[0];if(f)setVoice(f,'বাছাই করা ফাইল: '+f.name)};
+$('live').onchange=e=>{const f=e.target.files[0];if(f)setVoice(f,'আপনার রেকর্ড প্রস্তুত।')};
+try{$('script').value=localStorage.getItem('script')||''}catch(e){}
+$('script').oninput=()=>{try{localStorage.setItem('script',$('script').value)}catch(e){}};
+let roll,pos=0,last=0;
+const stopRoll=()=>{cancelAnimationFrame(roll);roll=0;$('toggle').textContent='চালান'};
+function startRoll(){last=0;$('toggle').textContent='থামান';const step=t=>{const el=$('scroll');if(last)pos+=(t-last)/1000*$('speed').value;last=t;el.scrollTop=pos;roll=requestAnimationFrame(step)};roll=requestAnimationFrame(step)}
+$('go').onclick=()=>{if(!$('script').value.trim()){say('আগে লেখা দিন।');$('go').textContent='আগে ওপরে লেখা দিন';return}$('go').textContent='পড়ার পর্দা খুলুন';$('prompter').hidden=false;const el=$('scroll');el.textContent=$('script').value;el.style.fontSize=$('size').value+'px';el.scrollTop=pos=0;startRoll()};
+$('toggle').onclick=()=>{if(roll)stopRoll();else{pos=$('scroll').scrollTop;startRoll()}};
+$('prec').onclick=async()=>{
+ await $('rec').onclick();
+ setTimeout(()=>{const on=recorder&&recorder.state==='recording';$('prec').textContent=on?'⏹ রেকর্ড থামান':'🎙️ রেকর্ড';$('pmsg').textContent=on?'রেকর্ড চলছে।':recorder?'রেকর্ড অ্যাপে যোগ হয়েছে। ফিরে গিয়ে শুনুন।':'এখানে মাইক চালু হলো না। ফোনের রেকর্ডার ব্যবহার করুন।'},100);
+};
+$('close').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();$('prec').textContent='🎙️ রেকর্ড'}stopRoll();$('pmsg').textContent='';$('prompter').hidden=true};
+$('music').onchange=e=>{const f=e.target.files[0];if(f){$('minfo').textContent='সুর: '+f.name;$('bg').value='file'}};
+$('pics').onchange=async e=>{
+ images=[];let bad=0;
+ for(const f of e.target.files){const i=new Image();i.src=URL.createObjectURL(f);try{await i.decode();images.push(i)}catch(x){bad++}}
+ $('pinfo').textContent=images.length+'টি ছবি নেওয়া হয়েছে'+(bad?'। '+bad+'টি খোলা যায়নি':'');
+};
+$('rec').onclick=async()=>{
+ if(recorder&&recorder.state==='recording'){recorder.stop();return}
+ try{
+  const s=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true}});
+  const parts=[];recorder=new MediaRecorder(s);
+  recorder.ondataavailable=e=>parts.push(e.data);
+  recorder.onstop=()=>{s.getTracks().forEach(t=>t.stop());$('rec').textContent='অ্যাপের ভেতরে আবার রেকর্ড করুন';setVoice(new Blob(parts,{type:recorder.mimeType}),'আপনার রেকর্ড প্রস্তুত।')};
+  recorder.start();$('rec').textContent='⏺ রেকর্ড চলছে, থামাতে চাপুন';
+ }catch(e){$('vinfo').textContent='এখানে মাইক চালু হলো না। ওপরের “এখনই বলে রেকর্ড করুন” চাপুন, অথবা রেকর্ডার অ্যাপের ফাইলটি দিন।'}
+};
+function fft(re,im){
+ const n=re.length;
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let l=2;l<=n;l<<=1){const a=-2*Math.PI/l,wr=Math.cos(a),wi=Math.sin(a);for(let i=0;i<n;i+=l){let cr=1,ci=0;for(let k=i;k<i+l/2;k++){const m=k+l/2,xr=re[m]*cr-im[m]*ci,xi=re[m]*ci+im[m]*cr;re[m]=re[k]-xr;im[m]=im[k]-xi;re[k]+=xr;im[k]+=xi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}
+}
+function denoise(ac,buf){
+ const N=1024,H=256,x=buf.getChannelData(0),y=new Float32Array(x.length),w=new Float32Array(N).map((v,i)=>.5-.5*Math.cos(2*Math.PI*i/N));
+ const frames=[];
+ for(let s=0;s+N<=x.length;s+=H){let e=0;for(let i=0;i<N;i++)e+=x[s+i]*x[s+i];if(e>1e-7)frames.push([e,s])}
+ frames.sort((a,b)=>a[0]-b[0]);
+ const quiet=frames.slice(0,Math.max(1,frames.length/10|0)),noise=new Float32Array(N),re=new Float32Array(N),im=new Float32Array(N),prev=new Float32Array(N);
+ const spec=s=>{for(let i=0;i<N;i++){re[i]=(x[s+i]||0)*w[i];im[i]=0}fft(re,im)};
+ for(const[,s]of quiet){spec(s);for(let k=0;k<N;k++)noise[k]+=Math.hypot(re[k],im[k])/quiet.length}
+ for(let s=-N+H;s<x.length;s+=H){
+  spec(s);
+  for(let k=0;k<N;k++){const g=Math.max(.08,1-1.8*noise[k]/(Math.hypot(re[k],im[k])+1e-9),prev[k]*.6);prev[k]=g;re[k]*=g;im[k]*=-g}
+  fft(re,im);
+  for(let i=0;i<N;i++)if(s+i>=0&&s+i<x.length)y[s+i]+=re[i]/N*w[i]/1.5;
+ }
+ let p=0;for(const v of y)p=Math.max(p,Math.abs(v));
+ if(p>0)for(let i=0;i<y.length;i++)y[i]*=.9/p;
+ const out=ac.createBuffer(1,y.length,buf.sampleRate);out.copyToChannel(y,0);return out;
+}
+function draw(c,t,dur){
+ const g=c.createLinearGradient(0,0,0,1280);g.addColorStop(0,'#1c2250');g.addColorStop(1,'#7a3b69');
+ c.fillStyle=g;c.fillRect(0,0,720,1280);
+ if(images.length){
+  const each=dur/images.length,n=Math.min(images.length-1,Math.floor(t/each)),i=images[n];
+  const z=1+0.06*((t-n*each)/each);
+  // blurred-free backdrop: cover, then whole picture on top
+  const cover=Math.max(720/i.width,1280/i.height),fit=Math.min(720/i.width,1280/i.height)*z;
+  c.globalAlpha=.3;c.drawImage(i,360-i.width*cover/2,640-i.height*cover/2,i.width*cover,i.height*cover);
+  c.globalAlpha=1;c.drawImage(i,360-i.width*fit/2,640-i.height*fit/2,i.width*fit,i.height*fit);
+ }
+ const rows=$('caps').checked?$('script').value.split('\n').map(s=>s.trim()).filter(Boolean):[];
+ if(rows.length){
+  const line=rows[Math.min(rows.length-1,Math.floor(t/dur*rows.length))];
+  c.font="700 46px 'Hind Siliguri',sans-serif";c.textAlign='center';
+  const out=[''];for(const w of line.split(/\s+/)){const l=out[out.length-1],n=l?l+' '+w:w;if(c.measureText(n).width>640&&l)out.push(w);else out[out.length-1]=n}
+  const top=1180-out.length*64;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,top-20,720,out.length*64+40);
+  c.fillStyle='#fff';out.forEach((l,k)=>c.fillText(l,360,top+44+k*64,680));
+ }
+ const title=$('title').value.trim();
+ if(title){
+  c.font="700 52px 'Hind Siliguri',sans-serif";c.textAlign='center';
+  const lines=[''];for(const w of title.split(/\s+/)){const l=lines[lines.length-1],n=l?l+' '+w:w;if(c.measureText(n).width>640&&l)lines.push(w);else lines[lines.length-1]=n}
+  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,90,720,lines.length*70+30);
+  c.fillStyle='#fff';lines.forEach((l,k)=>c.fillText(l,360,160+k*70,680));
+ }
+}
+$('make').onclick=async()=>{
+ if(busy)return;
+ if(!voiceBlob){say('আগে কণ্ঠ রেকর্ড করুন বা অডিও ফাইল দিন।');return}
+ const musicFile=$('music').files[0],mode=$('bg').value;
+ if(mode==='file'&&!musicFile){say('সুর ফাইল বাছুন, অথবা অন্য সুর বেছে নিন।');return}
+ if(!window.MediaRecorder||!$('cv').captureStream){say('এই ব্রাউজারে ভিডিও বানানো যায় না। Chrome দিয়ে খুলে দেখুন।');return}
+ busy=true;$('make').disabled=true;$('save').hidden=$('out').hidden=true;
+ let ac,lock,timer;
+ try{
+  ac=new AudioContext();await ac.resume();
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  const load=async b=>ac.decodeAudioData(await b.arrayBuffer());
+  let buf=await load(voiceBlob);
+  if($('fx').value!=='none'){say('কণ্ঠ পরিষ্কার করা হচ্ছে…');await new Promise(r=>setTimeout(r,60));buf=denoise(ac,buf)}
+  const dur=buf.duration+1.5;
+  const dest=ac.createMediaStreamDestination();
+  const node=(n,p={})=>{for(const k in p){if(n[k]instanceof AudioParam)n[k].value=p[k];else n[k]=p[k]}return n};
+  const chain=(...a)=>a.reduce((x,y)=>(x.connect(y),y));
+  const src=node(ac.createBufferSource(),{buffer:buf}),fx=$('fx').value;
+  if(fx==='none')src.connect(dest);else{
+   const hp=node(ac.createBiquadFilter(),{type:'highpass',frequency:90});
+   const eq=node(ac.createBiquadFilter(),{type:'peaking',frequency:fx==='warm'?220:3000,gain:4,Q:.8});
+   const comp=node(ac.createDynamicsCompressor(),{threshold:-24,ratio:3,attack:.01,release:.25});
+   chain(src,hp,eq,comp,dest);
+   if(fx==='echo'){const d=node(ac.createDelay(),{delayTime:.18}),fb=node(ac.createGain(),{gain:.25}),wet=node(ac.createGain(),{gain:.3});chain(comp,d,wet,dest);chain(d,fb,d)}
+  }
+  const vol=+$('vol').value,mg=node(ac.createGain(),{gain:0});
+  mg.connect(dest);
+  const sources=[src];
+  if(mode==='file'){const m=node(ac.createBufferSource(),{buffer:await load(musicFile),loop:true});m.connect(mg);sources.push(m)}
+  if(mode==='pad'){for(const f of[196,246.94,293.66]){const o=node(ac.createOscillator(),{frequency:f}),q=node(ac.createGain(),{gain:.25});chain(o,q,mg);sources.push(o)}}
+  const cv=$('cv'),c=cv.getContext('2d');cv.hidden=false;
+  await document.fonts.load("700 52px 'Hind Siliguri'",'বাংলা').catch(()=>{});
+  draw(c,0,dur);
+  const stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const mr=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6}),parts=[];
+  mr.ondataavailable=e=>parts.push(e.data);
+  const done=new Promise((ok,no)=>{mr.onstop=ok;mr.onerror=no});
+  const t0=ac.currentTime+.1;
+  mg.gain.setValueAtTime(0,t0);mg.gain.linearRampToValueAtTime(vol,t0+1);mg.gain.setValueAtTime(vol,t0+dur-1);mg.gain.linearRampToValueAtTime(0,t0+dur);
+  mr.start(1000);sources.forEach(s=>s.start(t0));
+  timer=setInterval(()=>{const t=Math.max(0,ac.currentTime-t0);draw(c,t,dur);say('ভিডিও তৈরি হচ্ছে: '+Math.min(100,Math.round(t/dur*100))+'%');if(t>=dur&&mr.state==='recording')mr.stop()},33);
+  await done;
+  ext=type.includes('mp4')?'mp4':'webm';video=new Blob(parts,{type:'video/'+ext});
+  $('out').src=URL.createObjectURL(video);$('out').hidden=$('save').hidden=false;cv.hidden=true;
+  say('ভিডিও তৈরি। চালিয়ে দেখুন, তারপর সেভ করুন।');
+ }catch(e){say('ভিডিও বানানো গেল না। অন্য অডিও ফাইল বা ছোট রেকর্ড দিয়ে আবার চেষ্টা করুন।')}
+ clearInterval(timer);if(ac)ac.close();if(lock)lock.release();
+ busy=false;$('make').disabled=false;
+};
+$('save').onclick=async()=>{
+ try{
+  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(video);a.download='konthochobi.'+ext;document.body.appendChild(a);a.click();a.remove();say('ডাউনলোড শুরু হয়েছে। Downloads ফোল্ডারে দেখুন।');return}
+  const d=await window.claude.use('downloads');
+  if(!d){say('এখান থেকে সেভ করা যাচ্ছে না। অ্যাপটি ব্রাউজারে খুলে চেষ্টা করুন।');return}
+  await d.save({filename:'konthochobi.'+ext,data:video});say('সেভের অনুরোধ পাঠানো হয়েছে।');
+ }catch(e){say('সেভ হলো না। আবার চাপুন, বা আমাকে জানান।')}
+};
+</script></body></html>
